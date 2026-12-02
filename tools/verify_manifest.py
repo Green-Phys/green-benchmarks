@@ -43,6 +43,13 @@ def verify(path: str, manifest: dict[str, Any]) -> list[str]:
         _check("lattice" in sys_["geometry"],
                "geometry.lattice required for solid systems", errs)
 
+    init = manifest.get("init", {})
+    if "restricted" in init:
+        _check(isinstance(init["restricted"], bool), "init.restricted must be a boolean", errs)
+        # green-mbtools refuses a spin-restricted X2C (two-component) calculation
+        _check(not (init["restricted"] is True and sys_.get("relativistic", "none") == "x2c1e"),
+               "init.restricted cannot be combined with system.relativistic: x2c1e", errs)
+
     _verify_methods(manifest.get("methods"), "methods", required=True, errs=errs)
     # gpu_methods is the parallel GPU plan; optional (systems without it just
     # don't get a GPU job). Same per-entry rules as methods.

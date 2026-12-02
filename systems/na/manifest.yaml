@@ -23,10 +23,24 @@ basis:
 
 init:
   xc: pbe     # DFT-PBE mean-field starting point for init_data_df.py
+  # Spin-restricted mean field (RKS, ns = 1). Na is a paramagnetic metal, but
+  # with an unrestricted (UKS) mean field the GW run is not reliably
+  # paramagnetic:
+  #  - 4x4x4: UKS with integer occupations fills degenerate levels at E_F
+  #    differently per spin (N_up = N_dn, but |D_up - D_dn| up to 0.39), so GW
+  #    starts spin-asymmetric. The asymmetry decays only slowly (x0.974 per
+  #    iteration at mixing 0.7) and is invisible to the energy convergence
+  #    test: GW "converges" (1e-9) at iteration 24 with
+  #    |Sigma1_up - Sigma1_dn| = 1.4e-4.
+  #  - 2x2x2: the paramagnetic scGW fixed point is unstable (x1.29 per
+  #    iteration) and a run seeded at 1e-6 ends ferromagnetic.
+  # Restricted removes the spin-polarized direction altogether.
+  restricted: true
 
 mesh:
-  # Na is q9 (gth-pbe): 9 e-/cell is odd. A spin-0 unrestricted mean field
-  # needs an even total over the k-set (Nalpha=Nbeta), so nkpts must be even.
+  # Na is q9 (gth-pbe): 9 e-/cell is odd. A closed-shell mean field (restricted,
+  # or spin-0 unrestricted) needs an even total over the k-set, so nkpts must be
+  # even.
   # 3x3x3=27 gives 9*27=243 (odd) -> RuntimeError. 4x4x4=64 -> 576 (even).
   k: [4, 4, 4]
   beta: 100

@@ -12,7 +12,14 @@ without touching init.sbatch.
 
 NOTE flag names assumed (run `python init_data_df.py --help` and adjust):
   --a, --atom, --basis, --auxbasis, --pseudo, --xc, --x2c,
-  --nk (k-mesh), --beta, --grid_file, --output
+  --nk (k-mesh), --beta, --grid_file, --output, --restricted
+
+  init.restricted (bool, default false) -> --restricted true: a spin-restricted
+  mean field (RHF/RKS, ns = 1 in the input). The default is unrestricted
+  (UHF/UKS, ns = 2). Restricted removes the spin-polarized direction from the
+  calculation entirely; use it for systems that are paramagnetic by intent,
+  where an unrestricted run can carry or develop a spurious spin asymmetry
+  (see systems/na/manifest.yaml).
 
   init's --beta is the even-tempered-basis exponent ratio (a DFT-side basis
   knob, from basis.etb_beta), emitted only when that key is set. It is NOT
@@ -98,6 +105,9 @@ def render(manifest: dict) -> list[str]:
         args += ["--xc", init["xc"]]
 
     args += ["--x2c", str(X2C_MAP[sys_.get("relativistic", "none")])]
+
+    if init.get("restricted", False):
+        args += ["--restricted", "true"]
 
     if sys_["kind"] == "solid":
         args += ["--a", _lattice_vectors(sys_["geometry"])]
